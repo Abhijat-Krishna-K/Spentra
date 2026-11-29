@@ -1,0 +1,95 @@
+# Settings for the BMAD value check dashboard (scripts/dashboard/).
+# Read-only tooling: nothing here changes gates, hooks, models or any BMad behaviour.
+# Everything below is a default; delete a line to fall back to it.
+
+[general]
+# "local" = show dates in the viewer's own timezone, or an IANA name such as "Europe/London".
+# Events are always stored in UTC.
+timezone = "local"
+# Repo label shown in the dashboard. Claude Code names transcript folders after the full
+# path (which can contain a user name), so only this regex match is kept; a folder that
+# does not match becomes an anonymous "project-<hash>".
+project_pattern = '(?i)spentra'
+# An artifact with no change for this many days is flagged "stale" (age since last update).
+stale_artifact_days = 30
+# A skill attribution is flagged "stale" (low confidence) once the skill has been active
+# for this many API calls or hours without another skill or /clear.
+stale_attribution_calls = 150
+stale_attribution_hours = 6
+
+[store]
+# Local history store (SQLite). Kept outside the repo so usage data cannot be committed
+# by accident. Holds counts and ids only, never prompts or transcript text.
+dir = "~/.bmad-dashboard"
+# Delete stored events older than this on every `collect`. 0 = keep everything.
+retention_days = 0
+
+# Role groups: the first group whose patterns match a skill wins (fnmatch globs).
+# Skills that match nothing are kept and shown as "unmapped".
+# This is a first guess: adjust it to how your team thinks about roles.
+[role_groups]
+analyst   = ["bmad-agent-analyst", "bmad-product-brief", "bmad-prfaq", "bmad-deep-recon", "bmad-brainstorming", "bmad-forge-idea"]
+pm        = ["bmad-agent-pm", "bmad-prd", "bmad-ticket", "bmad-correct-course"]
+ux        = ["bmad-agent-ux-designer", "bmad-ux"]
+architect = ["bmad-agent-architect", "bmad-architecture", "bmad-spec"]
+dev       = ["bmad-agent-dev", "bmad-build", "bmad-build-auto", "bmad-code-review", "bmad-review", "bmad-retrospective"]
+qa        = ["bmad-agent-qa", "bmad-agent-*", "bmad-qa-*"]
+utility   = ["bmad", "bmad-advanced-elicitation", "bmad-customize", "bmad-eval", "bmad-party-mode", "bmad-project-context", "bmad-toolsmith", "bmad-walkthrough", "bmod-*"]
+
+# Estimated cost is OFF until you add a price schedule here, because prices are
+# provider- and date-specific and this tool will not guess them. Tokens are always shown.
+# One block per model family; the first block whose model_match glob fits a call's model
+# and whose effective_from is on/before the call date is used. Prices are per million tokens.
+# Calls on a model with no matching block stay "unpriced" and the dashboard shows that share.
+#
+# [[pricing]]
+# model_match    = "claude-sonnet-*"
+# effective_from = "2026-01-01"
+# currency       = "USD"
+# source         = "<url of the price page you copied these from>"
+# input          = 0.0
+# cache_write    = 0.0
+# cache_read     = 0.0
+# output         = 0.0
+
+# --- Value check -------------------------------------------------------------
+# What BMAD is worth is only shown when there is a documented comparison. Nothing below is
+# guessed: a missing setting means the matching figure reads "Not measured yet".
+[value]
+# Task log (CSV, labels and numbers only, see README). Default: task-log.csv in the history store.
+# log_file = "~/.bmad-dashboard/task-log.csv"
+# Task sizes the team uses. Set the size before the work starts. Tasks are only compared within a size.
+sizes = ["small", "medium", "large"]
+# A size is compared only when it has at least this many BMAD tasks (and, for the logged
+# comparison, this many tasks done without BMAD) in the chosen period. Minimum 2.
+min_tasks_per_size = 5
+# Optional: turn time into money. All three go together, or the rate is ignored.
+# hourly_rate = 0.0        # above zero
+# currency    = "USD"      # must match the [[pricing]] currency for a net value to be shown
+# rate_source = "<where this rate came from>"
+# Set to true ONLY if every task in the log was done on this computer, so the AI cost recorded
+# here and the time saved cover the same work. Without it the net value is shown as incomplete.
+# same_scope_as_usage = true
+
+# Documented baseline, one block per size: typical effort per task WITHOUT BMAD, used when there are
+# not enough logged tasks done without BMAD. `source` must say where the figure came from and which
+# tasks it covers. `low` and `high` (both or neither) give the range you are willing to defend.
+# [[value.baseline]]
+# size    = "medium"
+# minutes = 360
+# low     = 300
+# high    = 420
+# source  = "<for example: median of 12 comparable tickets finished before BMAD, Jan-Mar 2026, from the tracker>"
+
+# Optional Copilot account/billing-period snapshot copied from GitHub's usage display.
+# It appears only as a side note under "AI cost": it is account-wide, not specific to BMAD.
+# All amounts are premium requests, never tokens or local usage-event counts.
+# Manual entry only: change these settings and rebuild to refresh the report.
+# Keep personal values outside the repository in a local TOML file, for example:
+# python3 scripts/dashboard/bmad_dashboard.py --config ~/.bmad-dashboard/personal.toml build
+# --config goes BEFORE build. A local file can also include the settings above;
+# omitted sections use defaults. Do not add credentials or account identifiers.
+# Supply all four fields. Missing/invalid fields make the balance unavailable.
+# reset_on is interpreted as a UTC date boundary; expiration never assumes a refill.
+# Replace the illustrative numbers/dates below with your source snapshot.
+# Configure a real snapshot in a private TOML file if you use Copilot.

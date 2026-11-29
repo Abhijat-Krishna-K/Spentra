@@ -1,0 +1,5 @@
+date,size,method,actual_minutes,rework_minutes,rework_cause
+2026-11-03,medium,bmad,240,30,bmad
+2026-11-04,medium,without_bmad,360,,
+2026-11-05,small,bmad,90,0,
+2026-11-06,small,without_bmad,150,20,other

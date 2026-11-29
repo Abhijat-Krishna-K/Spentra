@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BMAD &amp; Devin usage</title>
+<style>
+:root{--bg:#ffffff;--panel:#fff;--ink:#1c2128;--muted:#5b6573;--line:#d0e8eb;--accent:#0b6a80;
+  --ok:#17692f;--okbg:#e2f4e7;--warn:#8a5a00;--warnbg:#fff1cf;--bad:#a1261b;--badbg:#fde4e1;--info:#0b6a80;--infobg:#d8eef4;color-scheme:light}
+:root[data-theme="dark"]{--bg:#0f1419;--panel:#1a202e;--ink:#e8ecf2;--muted:#9aa5b4;--line:#2d3a4d;--accent:#A2DEE6;
+  --ok:#7ddc97;--okbg:#17321f;--warn:#f0c15c;--warnbg:#3a2d0e;--bad:#ff9b92;--badbg:#411b17;--info:#A2DEE6;--infobg:#0d3d4d;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1419;--panel:#1a202e;--ink:#e8ecf2;--muted:#9aa5b4;--line:#2d3a4d;--accent:#A2DEE6;
+  --ok:#7ddc97;--okbg:#17321f;--warn:#f0c15c;--warnbg:#3a2d0e;--bad:#ff9b92;--badbg:#411b17;--info:#A2DEE6;--infobg:#0d3d4d;color-scheme:dark}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:16px 20px 8px;display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between}
+h1{font-size:20px;margin:0}h2{font-size:17px;margin:24px 0 8px}h3{font-size:15px;margin:0 0 6px}
+.sub{color:var(--muted);font-size:13px}
+.scope{margin:0 20px;padding:8px 12px;border:1px solid var(--line);border-left:4px solid var(--info);background:var(--infobg);border-radius:6px;font-size:13px}
+.scope p{margin:2px 0}
+nav{display:flex;flex-wrap:wrap;gap:4px;padding:12px 20px 0;border-bottom:1px solid var(--line)}
+nav button{background:none;border:1px solid transparent;border-bottom:none;padding:8px 14px;font:inherit;color:var(--muted);cursor:pointer;border-radius:6px 6px 0 0}
+nav button[aria-current="page"]{background:var(--panel);color:var(--ink);border-color:var(--line);font-weight:600}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.filters{display:flex;flex-wrap:wrap;gap:10px 14px;padding:12px 20px;align-items:end;background:var(--panel);border-bottom:1px solid var(--line)}
+.filters label{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:2px}
+select,.btn{font:inherit;padding:5px 8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px}
+.btn{cursor:pointer}.btn:hover{border-color:var(--accent)}
+main{padding:4px 20px 40px;max-width:1100px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.card .label{font-size:13px;font-weight:600;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.card .value{font-size:26px;font-weight:650;margin:4px 0 0}
+.card .value.small{font-size:17px;color:var(--muted)}
+.card .range{font-size:13px;color:var(--muted)}
+.card .note{font-size:13px;margin:6px 0}
+.card.nm{border-style:dashed}
+.card.nd{background-image:repeating-linear-gradient(135deg,transparent 0 9px,var(--line) 9px 10px)}
+.needs{font-size:13px;margin:6px 0 0;padding:6px 10px;border-left:3px solid var(--warn);background:var(--warnbg);color:var(--ink)}
+.needs strong{display:block}.needs ul{margin:2px 0 0;padding-left:18px}
+.badge{display:inline-block;font-size:11px;font-weight:500;padding:1px 7px;border-radius:10px;border:1px solid currentColor;white-space:nowrap}
+.b-measured{color:var(--ok);background:var(--okbg)}.b-estimated{color:var(--info);background:var(--infobg)}
+.b-incomplete{color:var(--warn);background:var(--warnbg)}.b-not_measured{color:var(--muted);border-style:dashed}
+.b-no_data{color:var(--muted);background:transparent;border-style:dotted}
+details.why{margin-top:8px;font-size:13px}details.why summary{cursor:pointer;color:var(--accent)}
+details.why dl{margin:6px 0 0;display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:4px 12px}
+details.why dt{color:var(--muted)}details.why dd{margin:0}details.why ul{margin:0;padding-left:18px}
+table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--line);font-size:13px}
+caption{text-align:left;font-weight:600;padding:6px 0;caption-side:top}
+th,td{padding:5px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--bg);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto;max-width:100%;border-radius:6px;margin:6px 0 12px}
+.empty{padding:14px;border:1px dashed var(--line);border-radius:8px;color:var(--muted);background:var(--panel)}
+.warnbox{padding:8px 12px;border:1px solid var(--warn);background:var(--warnbg);color:var(--ink);border-radius:6px;font-size:13px;margin:8px 0}
+.sec{border:1px solid var(--line);border-radius:8px;background:var(--panel);margin:10px 0;padding:0 14px}
+.sec>summary{cursor:pointer;font-weight:600;padding:10px 0}.sec[open]>summary{border-bottom:1px solid var(--line);margin-bottom:8px}
+.sec>*:last-child{margin-bottom:12px}
+pre,code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:var(--bg);border-radius:3px}code{padding:0 4px}
+.defs{display:grid;grid-template-columns:minmax(140px,max-content) 1fr;gap:4px 14px;font-size:13px}.defs dt{font-weight:600}.defs dd{margin:0}
+pre{padding:8px 10px;overflow-x:auto;border:1px solid var(--line)}
+@media (max-width:640px){main,header,nav,.filters{padding-left:12px;padding-right:12px}.scope{margin:0 12px}}
+</style>
+</head>
+<body>
+<header><h1>BMAD &amp; Devin usage</h1><div class="sub" id="gen"></div><button class="btn" id="theme" aria-label="Toggle light and dark theme">Theme</button></header>
+<div class="scope" role="note" id="scope"></div>
+<nav id="nav" aria-label="Pages"></nav>
+<form class="filters" id="filters" aria-label="Period" onsubmit="return false"></form>
+<main id="main" tabindex="-1"></main>
+<script id="bmad-data" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("bmad-data").textContent);
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => (n == null ? "-" : Number(n).toLocaleString());
+const V = D.value, IN = V.inputs, REPO = D.repo || {};
+const S = {period: V.default, view: "value"};
+const LABEL = {measured:"Measured", estimated:"Estimated", incomplete:"Incomplete", not_measured:"Not measured yet", no_data:"No data in this period"};
+const badge = s => `<span class="badge b-${s}">${LABEL[s]}</span>`;
+const period = () => V.periods.find(p => p.id === S.period) || V.periods[0];
+const ul = a => `<ul>${a.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+
+function periodText(p){
+  if (p.from || p.to) return `${p.from || "the start"} to ${p.to || "today"}`;
+  const u = p.usage;
+  return u && u.data_from ? `all stored history (usage from ${u.data_from} to ${u.data_to})` : "all stored history";
+}
+function how(m){
+  const h = m.how || {};
+  const rows = [["What was counted", h.counted], ["Compared with", h.compared], ["Formula", h.formula], ["Period and coverage", h.coverage],
+                ["Assumptions", h.assumptions], ["Limits", h.limits]].filter(r => r[1] && r[1].length);
+  if (!rows.length) return "";
+  return `<details class="why"><summary>How this was worked out</summary><dl>${rows.map(r => `<dt>${r[0]}</dt><dd>${Array.isArray(r[1]) ? ul(r[1]) : esc(r[1])}</dd>`).join("")}</dl></details>`;
+}
+function needs(m){
+  return m.needs && m.needs.length ? `<div class="needs"><strong>${m.state === "value" ? "Still needed" : "Needed to measure this"}</strong>${ul(m.needs)}</div>` : "";
+}
+function card(title, m){
+  const cls = m.state === "not_measured" ? "nm" : m.state === "no_data" ? "nd" : "";
+  let body;
+  if (m.state === "not_measured") body = `<div class="value small">Not measured yet</div>`;
+  else if (m.state === "no_data") body = `<div class="value small">No matching data in this period</div>`;
+  else body = `<div class="value">${esc(m.headline)}</div>${m.range ? `<div class="range">${esc(m.range)}</div>` : ""}`;
+  return `<div class="card ${cls}"><div class="label"><span>${esc(title)}</span>${badge(m.status)}</div>${body}<div class="note">${esc(m.summary)}</div>${needs(m)}${how(m)}</div>`;
+}
+function table(caption, head, rows, empty){
+  if (!rows.length) return `<div class="empty">${esc(empty || "Nothing to show.")}</div>`;
+  const th = head.map(h => `<th scope="col" class="${h[1] ? "n" : ""}">${esc(h[0])}</th>`).join("");
+  const tr = rows.map(r => `<tr>${r.map((c, i) => `<td class="${head[i] && head[i][1] ? "n" : ""}">${esc(c)}</td>`).join("")}</tr>`).join("");
+  return `<div class="scroll"><table><caption>${esc(caption)}</caption><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div>`;
+}
+
+/* ---------- main page ---------- */
+function pageValue(){
+  const p = period();
+  let h = "";
+  const dm = (D.devin || {}).periods?.find(x => x.id === S.period) || {};
+  h += `<h2>Devin usage</h2><div class="grid"><div class="card"><div class="label">Sessions / prompts</div><div class="value">${D.devin?.last_received ? fmt(dm.sessions) + " / " + fmt(dm.prompts || 0) : "Not measured yet"}</div><div class="note">Prompt events require the updated local receiver; earlier sessions cannot be reconstructed.</div></div><div class="card"><div class="label">Tokens (input / output)</div><div class="value">${D.devin?.last_received ? fmt(dm.input) + " / " + fmt(dm.output) : "Not measured yet"}</div><div class="note">Cache read: ${D.devin?.last_received ? fmt(dm.cacheRead) : "-"}; cache creation: ${D.devin?.last_received ? fmt(dm.cacheCreation) : "-"}. UTC dates; observed local telemetry only, not billed credits or cost.</div></div></div>`;
+  h += table("Devin activity by member (local telemetry only)", [["Pseudonym"], ["Prompts", 1], ["Input tokens", 1], ["Output tokens", 1], ["Cache read", 1], ["Cache creation", 1]],
+             (dm.by_user || []).map(r => [r.user, fmt(r.prompt), fmt(r.input), fmt(r.output), fmt(r.cacheRead), fmt(r.cacheCreation)]),
+             "No attributed prompt or token events in this period.");
+  const fmtElapsed = r => { const s = r.elapsed_seconds; const mm = Math.floor(s/60), hh = Math.floor(mm/60);
+    const t = hh ? `${hh}h ${mm%60}m` : (mm ? `${mm}m ${Math.round(s%60)}s` : `${Math.round(s)}s`);
+    return r.elapsed_measured ? t : t + " (open)"; };
+  h += table("Devin sessions — AI chat elapsed", [["Session"], ["Ticket"], ["Status"], ["Prompts", 1], ["Tokens in / out", 1], ["AI elapsed", 1]],
+             (dm.session_list || []).map(r => [r.session, r.ticket || "-", r.status, fmt(r.prompt),
+               fmt(r.input) + " / " + fmt(r.output), fmtElapsed(r)]),
+             "No sessions with prompts in this period.");
+  h += `<p class="sub">Member labels are pseudonyms, not names. Unattributed means Devin omitted user.id. AI elapsed runs first prompt to a completion marker (devin_usage.py --complete TICKET) or session end; "(open)" sessions show elapsed so far and are not measured completion times.</p>`;
+  if (!D.devin?.last_received) h += `<p class="sub">No Devin telemetry received yet. Start the local metrics listener, then restart Devin to enable export.</p>`;
+  if (!V.periods.length || (D.meta.store_events === 0 && IN.task_log.status !== "loaded"))
+    h += `<div class="warnbox"><strong>Nothing has been measured yet.</strong> No usage is stored and there is no task log. "Not measured yet" below is not zero.</div>`;
+  h += `<h2>1. What value did BMAD provide?</h2><div class="grid">${card("Estimated time saved", p.time)}</div>`;
+  h += `<h2>2. What did it cost?</h2><div class="grid">${card("AI cost", p.cost)}${card("Rework linked to BMAD", p.rework)}</div>`;
+  h += `<h2>3. Did it save or lose effort or money?</h2><div class="grid">${card("Estimated net value", p.net)}</div>`;
+  h += `<h2>4. How much evidence is there?</h2><div class="grid">${card("Work measured", p.work)}`;
+  h += `<div class="card"><div class="label"><span>Evidence quality</span></div>` + table("Where each figure stands", [["Figure"], ["Status"], ["Why"]],
+        p.evidence.map(e => [e.figure, LABEL[e.status], e.why])) +
+        `<div class="note">Not adjusted for team experience, tooling or task difficulty beyond the size label. Activity (tokens, skill runs, approvals) is not used as proof of savings or quality.</div></div></div>`;
+  if (p.gaps.length) h += `<h2>What would make this measurable</h2><div class="needs">${ul(p.gaps)}</div><p class="sub">Only labels and numbers are needed. Prompts and transcript text are never collected. See "How to record tasks" under Details.</p>`;
+  return h;
+}
+
+/* ---------- details page ---------- */
+function pageDetails(){
+  const p = period(), u = p.usage, dg = D.diagnostics || {}, cd = D.diagnostics_copilot || {}, tl = IN.task_log;
+  let h = `<p class="sub">Supporting detail for trust and troubleshooting. Nothing here is a measure of value on its own.</p>`;
+  h += `<details class="sec" open><summary>Task comparison by size</summary>`;
+  h += table("Compared within each size label, for the chosen period", [["Size"], ["BMAD tasks", 1], ["Compared with"], ["Without-BMAD tasks", 1], ["Avg. with BMAD", 1], ["Avg. without", 1], ["Time saved", 1], ["Range"], ["Result"]],
+             p.sizes.map(r => r.cells), "No tasks in the log fall in this period.");
+  h += `<p class="sub">At least ${IN.min_tasks_per_size} BMAD tasks per size are needed before a size is compared. Documented baselines: ${Object.keys(IN.baselines).length ? Object.entries(IN.baselines).map(([k, b]) => esc(k) + " " + b.minutes + " min (" + esc(b.source) + ")").join("; ") : "none set"}.</p></details>`;
+  h += `<details class="sec"><summary>AI usage in this period</summary>`;
+  h += table("Recorded usage by provider", [["Provider"], ["Usage events", 1], ["Tokens", 1], ["Known cost", 1], ["Events without a price", 1]],
+             u.by_provider.map(r => [r.provider, fmt(r.events), fmt(r.tokens), r.cost == null ? "not priced" : r.cost.toFixed(2) + " " + D.pricing.currency, fmt(r.unpriced)]), "No usage in this period.");
+  h += table("Most active skills (token volume, not value)", [["Skill"], ["Runs found", 1], ["Usage events", 1], ["Tokens", 1]], u.skills.map(s => [s.skill, fmt(s.runs), fmt(s.events), fmt(s.tokens)]), "No skill activity in this period.");
+  h += `<p class="sub">Skill detection is inferred from transcripts. Copilot counts are local token volume, not premium requests or cost.</p></details>`;
+  h += `<details class="sec"><summary>Data health</summary>`;
+  const rows = [["Usage events stored", D.meta.store_events], ["Latest scan", D.meta.last_scan || "never"], ["Claude source", (D.meta.sources || {}).claude || "not collected"],
+    ["Copilot source", (D.meta.sources || {}).copilot || "not collected"], ["Devin telemetry", D.devin?.last_received || "not received"], ["Claude transcripts scanned", dg.transcripts], ["Claude lines skipped as malformed", dg.malformed_lines],
+    ["Events skipped: no usable timestamp", dg.missing_timestamp], ["Duplicate calls dropped", dg.duplicate_calls_dropped], ["Calls with no model recorded", dg.unknown_model_calls],
+    ["Copilot usage records", cd.usage_records], ["Copilot records skipped", (cd.malformed_lines || 0) + (cd.invalid_timestamps || 0) + (cd.invalid_token_values || 0)],
+    ["Task log", {not_provided:"not provided", loaded:"loaded", empty:"no usable rows", invalid:"could not be read"}[tl.status]], ["Task log rows used", tl.rows_used], ["Task log rows ignored", tl.rows_ignored]];
+  h += table("Counters", [["Counter"], ["Value", 1]], rows.map(r => [r[0], typeof r[1] === "number" ? fmt(r[1]) : (r[1] ?? "not collected")]));
+  const notes = [...IN.task_issues, ...IN.warnings, ...(D.pricing.warnings || []), ...((dg.errors) || [])];
+  h += notes.length ? `<div class="warnbox">${notes.map(esc).join("<br>")}</div>` : `<p class="sub">No warnings.</p>`;
+  if ((Date.now() - Date.parse(D.meta.generated_at)) > 864e5) h += `<div class="warnbox">This page was generated over 24 hours ago. Run build again for current figures.</div>`;
+  h += `<p class="sub">Known blind spots: this computer only (no teammates, no CI); Claude Code deletes old transcripts, so history starts at the first collect; skill runs are inferred; Copilot has no cost here.</p></details>`;
+  if (REPO.versions || REPO.models) {
+    const m = REPO.models || {}, q = REPO.qa_sync || {}, v = REPO.versions || {};
+    const diffs = [...(m.drift || []).map(d => `${d.skill}: expected ${d.expected}, found ${d.found}`), ...(q.problems || []).map(d => `${d.skill} (${d.host}): ${d.problem}`)];
+    h += `<details class="sec"><summary>Setup check (troubleshooting)</summary>` +
+      (v.available ? table("Installed versions", [["Module"], ["Version"]], [...(v.modules || []).map(x => [x.name, x.version]), ["qa (project-owned)", v.qa_module_version || "not declared"]]) : "") +
+      (diffs.length ? `<div class="warnbox">${diffs.length} setup difference(s) found:<br>${diffs.map(esc).join("<br>")}</div>` : `<p>No differences from the expected setup were found.</p>`) +
+      `<p class="sub">Gate, artifact and configuration details are still in dashboard-data.json.</p></details>`;
+  }
+  h += `<details class="sec"><summary>How to record tasks</summary><p>Keep a CSV file (default: <code>task-log.csv</code> in the history folder, or set <code>[value] log_file</code>). One row per finished task, numbers and labels only:</p>
+<pre>date,size,method,actual_minutes,rework_minutes,rework_cause
+2026-11-03,medium,bmad,240,30,bmad
+2026-11-04,medium,without_bmad,360,,
+2026-11-05,small,bmad,90,0,</pre>
+<ul><li><code>size</code>: one of ${IN.sizes.map(esc).join(", ")}, chosen before the work starts.</li><li><code>method</code>: <code>bmad</code> or <code>without_bmad</code>.</li><li><code>actual_minutes</code>: hands-on effort including any rework, counted the same way for both methods.</li><li><code>rework_minutes</code>: minutes redoing work (0 if none, blank if not recorded). <code>rework_cause</code>: <code>bmad</code>, <code>other</code> or <code>unknown</code>, chosen by the team.</li></ul>
+<p class="sub">Other columns are ignored. Never put task titles, prompts or names in this file.</p></details>`;
+  h += `<details class="sec"><summary>Words used on this page</summary><dl class="defs">
+<dt>Measured</dt><dd>Counted directly from records, such as tasks you logged or tokens recorded.</dd>
+<dt>Estimated</dt><dd>Depends on a comparison or an assumption, so it carries a range or caveats.</dd>
+<dt>Incomplete</dt><dd>Some needed data is missing, so the figure covers only part of the picture.</dd>
+<dt>Not measured yet</dt><dd>The data does not exist yet. The card says what is needed. This is not zero.</dd>
+<dt>No data in this period</dt><dd>Data exists in other periods, but nothing matches these dates. This is not zero either.</dd>
+<dt>Zero</dt><dd>A real count of 0 from records that exist, shown as a normal number such as "0 min".</dd></dl></details>`;
+  return h;
+}
+const PAGES = {value:["Value check", pageValue], details:["Details", pageDetails]};
+
+/* ---------- shell ---------- */
+function renderScope(){
+  const p = period(), tl = IN.task_log, src = D.meta.sources || {};
+  const log = {not_provided:"not provided", loaded:`${tl.rows_used} task(s) loaded`, empty:"no usable rows", invalid:"could not be read"}[tl.status];
+  $("#scope").innerHTML = `<p><strong>Period:</strong> ${esc(p.label)}: ${esc(periodText(p))}. Days use ${esc(D.meta.timezone_label)}.</p>` +
+    `<p><strong>Data:</strong> usage recorded on this computer (Claude Code: ${esc(src.claude || "not collected")}; Copilot: ${esc(src.copilot || "not collected")}) and the task log (${esc(log)}). Not team-wide; no CI data.</p>`;
+}
+function renderFilters(){
+  $("#filters").innerHTML = `<label>Period<select id="period">${V.periods.map(p => `<option value="${esc(p.id)}" ${p.id === S.period ? "selected" : ""}>${esc(p.label)}</option>`).join("")}</select></label>`;
+}
+function render(){
+  $("#nav").innerHTML = Object.entries(PAGES).map(([k, v]) => `<button type="button" data-view="${k}" ${k === S.view ? 'aria-current="page"' : ""}>${esc(v[0])}</button>`).join("");
+  renderScope();
+  $("#main").innerHTML = PAGES[S.view][1]();
+}
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-view]"); if (!t) return;
+  S.view = t.dataset.view; history.replaceState(null, "", "#" + S.view); render(); $("#main").focus();
+});
+document.addEventListener("change", e => { if (e.target.id === "period"){ S.period = e.target.value; render(); } });
+$("#theme").addEventListener("click", () => { const r = document.documentElement, dark = getComputedStyle(r).colorScheme.includes("dark"); r.dataset.theme = dark ? "light" : "dark"; });
+$("#gen").textContent = "Generated " + D.meta.generated_at;
+const start = location.hash.slice(1); if (PAGES[start]) S.view = start;
+window.addEventListener("hashchange", () => { const v = location.hash.slice(1); if (PAGES[v] && v !== S.view){ S.view = v; render(); } });
+renderFilters(); render();
+</script>
+</body>
+</html>
