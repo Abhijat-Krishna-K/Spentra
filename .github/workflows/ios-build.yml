@@ -1,0 +1,60 @@
+name: iOS build (unsigned IPA)
+
+# Builds an unsigned Spentra.ipa on a macOS runner. An unsigned IPA can be
+# sideloaded onto an iPhone with Sideloadly or AltStore using a free Apple ID
+# (7-day certificate) or re-signed with a paid Apple Developer account
+# (12-month). Nothing is signed in CI, so no Apple secrets are needed here.
+
+on:
+  workflow_dispatch:            # run it by hand from the Actions tab
+  push:
+    paths:
+      - "frontend/**"
+      - ".github/workflows/ios-build.yml"
+
+jobs:
+  build:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies and build the web app
+        run: |
+          npm ci
+          npm run build
+
+      - name: Sync Capacitor iOS
+        run: npx cap sync ios
+
+      - name: Build unsigned .app (iphoneos)
+        run: |
+          xcodebuild build \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package as Spentra.ipa
+        run: |
+          APP_DIR=$(find build/DerivedData/Build/Products -name "App.app" -type d | head -1)
+          mkdir -p build/Payload
+          cp -R "$APP_DIR" build/Payload/
+          cd build && zip -qry Spentra.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Spentra-unsigned-ipa
+          path: frontend/build/Spentra.ipa
+          retention-days: 30
